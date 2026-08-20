@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ürün Detayı | Parçanı Bul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="product-detail.css?v=3">
+  <link rel="stylesheet" href="product-detail-overrides.css?v=8">
+</head>
+<body>
+  <header><div class="container nav">
+    <a class="logo" href="index.html"><span>P</span>parçanı<b>bul</b></a>
+    <form class="site-search" role="search"><input id="detail-search" type="search" placeholder="Parça, OEM veya ürün kodu ara" aria-label="Ürün ara"><button type="submit">Ara</button></form>
+    <div class="header-actions"><a href="#login">Üye girişi</a><a href="#favorites">Favorilerim</a><button class="listing-cart">Sepetim <b>0</b></button><a class="back" id="back-link" href="products.html">←</a></div>
+  </div></header>
+  <main class="container">
+    <p class="crumb">Ana sayfa / Ürünler / <strong id="crumb-name">Ürün detayı</strong></p>
+    <section class="detail-grid">
+      <div><div class="art" id="product-art"></div></div>
+      <div class="details">
+        <p class="code" id="product-code">ÜRÜN KODU</p>
+        <h1 id="product-name">Ürün adı</h1>
+        <strong class="price" id="product-price">0,00 TL</strong>
+        <p class="installment" id="installment-text">3 taksit fırsatı · Güvenli ödeme</p>
+        <div class="quantity"><span>Adet</span><button id="decrease" type="button">−</button><b id="quantity">1</b><button id="increase" type="button">+</button></div>
+        <button class="add-cart" id="add-cart">Sepete ekle <span>+</span></button>
+        <div class="benefits"><div><b>🚚 Hızlı kargo</b><small>Ortalama 2 iş günü içinde kargoya verilir.</small></div><div><b>↺ Kolay iade</b><small>14 gün içinde ücretsiz iade</small></div></div>
+      </div>
+    </section>
+    <section class="info">
+      <div class="tabs"><button class="active">Ürün açıklaması</button><button>OEM numaraları</button></div>
+      <div class="description" id="description">Aracınız için özenle seçilmiş yedek parça.</div>
+      <div class="compatible" hidden><span id="compatible-car"></span><a id="compatible-link" href="products.html">Ürün listesine dön</a></div>
+    </section>
+  </main>
+  <footer>
+    <div class="container listing-footer">
+      <div><a class="logo" href="index.html"><span>P</span>parçanı<b>bul</b></a><p>Renault ve Dacia araçlarınız için doğru parçayı güvenle bulun.</p><a class="footer-phone" href="tel:+903122220000">0 (312) 222 00 00</a></div>
+      <div><strong>Kurumsal</strong><a href="index.html#top">Hakkımızda</a><a href="index.html#top">İletişim</a><a href="index.html#top">Kariyer</a><a href="index.html#top">Blog</a></div>
+      <div><strong>Müşteri hizmetleri</strong><a href="index.html#help">Sipariş takibi</a><a href="index.html#help">Teslimat ve iade</a><a href="index.html#help">Sıkça sorulan sorular</a><a href="index.html#help">Mesafeli satış sözleşmesi</a></div>
+      <div><strong>Ödeme &amp; hesap bilgileri</strong><a href="index.html#top">Banka hesaplarımız</a><a href="index.html#top">Havale / EFT bilgileri</a><a href="index.html#top">Güvenli ödeme</a><a href="index.html#top">Kişisel verilerin korunması</a></div>
+    </div>
+    <div class="container listing-footer-bottom">© 2026 Parçanı Bul. Tüm hakları saklıdır.<span>Visa · Mastercard · Troy · 3D Secure</span></div>
+  </footer>
+  <script src="product-detail.js?v=8"></script>
+</body>
+</html>

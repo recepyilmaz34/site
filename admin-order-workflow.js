@@ -1,0 +1,23 @@
+/* Parçanı Bul - sipariş yaşam döngüsü */
+(()=>{
+'use strict';
+const ORDER_KEY='parcanibul-orders', PRODUCT_KEY='parcanibul-products';
+const qs=(s,r=document)=>r.querySelector(s), qsa=(s,r=document)=>[...r.querySelectorAll(s)];
+const read=(k,f=[])=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f}catch{return f}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const notify=m=>{if(typeof window.toast==='function')window.toast(m);else{const t=qs('#toast');if(t){t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}}};
+const terminal=new Set(['İptal Edildi','İade Edildi']);
+const statuses=['Ödeme Bekliyor','Hazırlanıyor','Kargoya Hazır','Kargoda','Tamamlandı','İptal Edildi','İade Talebi','İade Edildi'];
+function normCode(v=''){const m=String(v).match(/KOD:\s*([^·]+)/i);return (m?.[1]||v).trim()}
+function restoreStock(order){if(order.stockRestored)return;const products=read(PRODUCT_KEY,[]);(order.items||[]).forEach(item=>{const code=normCode(item.code);const p=products.find(x=>String(x.id)===String(item.productId)||String(x.code||'').trim()===code);if(p)p.stock=Number(p.stock||0)+Number(item.quantity||0)});write(PRODUCT_KEY,products);order.stockRestored=true}
+function deductStock(order){if(!order.stockRestored)return;const products=read(PRODUCT_KEY,[]);(order.items||[]).forEach(item=>{const code=normCode(item.code);const p=products.find(x=>String(x.id)===String(item.productId)||String(x.code||'').trim()===code);if(p)p.stock=Math.max(0,Number(p.stock||0)-Number(item.quantity||0))});write(PRODUCT_KEY,products);order.stockRestored=false}
+function updateOrder(id,status){const list=read(ORDER_KEY,[]),o=list.find(x=>String(x.id)===String(id)||String(x.ref)===String(id));if(!o)return;if(terminal.has(status))restoreStock(o);else if(terminal.has(o.status)&&!terminal.has(status))deductStock(o);o.status=status;o.statusUpdatedAt=new Date().toISOString();write(ORDER_KEY,list);notify(`Sipariş durumu: ${status}`);decorateRows()}
+function orderForRow(tr){const text=tr.textContent;return read(ORDER_KEY,[]).find(o=>text.includes(String(o.id))||text.includes(String(o.ref||'')))}
+function decorateRows(){qsa('#orders-body tr').forEach(tr=>{if(tr.dataset.workflowBound)return;const o=orderForRow(tr);if(!o)return;tr.dataset.workflowBound='1';tr.dataset.orderId=o.id||o.ref;const statusCell=tr.children[4];if(statusCell){statusCell.innerHTML=`<select class="order-status-control" data-order-status="${o.id||o.ref}">${statuses.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`}
+const last=tr.lastElementChild;if(last){last.innerHTML=`<button class="outline" data-order-detail="${o.id||o.ref}">Detay</button>`}}
+)}
+function detail(id){const o=read(ORDER_KEY,[]).find(x=>String(x.id)===String(id)||String(x.ref)===String(id));if(!o)return;let box=qs('#order-detail-modal');if(!box){box=document.createElement('div');box.id='order-detail-modal';box.className='modal';document.body.appendChild(box)}box.innerHTML=`<div class="modal-box" style="max-width:850px"><div class="modal-head"><div><small>SİPARİŞ</small><h2>${o.ref||o.id}</h2></div><button class="modal-close" data-close-order-detail>×</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 0 18px"><article class="editor-card"><h3>Müşteri</h3><p><b>${o.name||'-'}</b></p><p>${o.email||'-'}</p><p>${o.phone||'-'}</p></article><article class="editor-card"><h3>Sipariş</h3><p>Durum: <b>${o.status||'-'}</b></p><p>Ödeme: ${o.payment||'-'}</p><p>Kargo: ${o.carrier||'-'}</p><p>Toplam: <b>${o.amount||'-'}</b></p></article></div><article class="editor-card"><h3>Ürünler</h3>${(o.items||[]).length?(o.items||[]).map(i=>`<p>${i.quantity||1} × ${i.product||i.name||'-'} <small>${normCode(i.code||'')}</small></p>`).join(''):'<p>Ürün detayı bulunmuyor.</p>'}</article><article class="editor-card"><h3>Adres</h3><p>${Object.entries(o.address||{}).filter(([k,v])=>v&& !/password/i.test(k)).map(([k,v])=>`${k}: ${v}`).join('<br>')||'Adres bilgisi yok.'}</p></article></div>`;box.classList.add('open','show','active');box.style.display='flex'}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-order-status]');if(s)updateOrder(s.dataset.orderStatus,s.value)});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-order-detail]');if(d)detail(d.dataset.orderDetail);if(e.target.closest('[data-close-order-detail]')){const m=qs('#order-detail-modal');if(m){m.classList.remove('open','show','active');m.style.display='none'}}});
+new MutationObserver(decorateRows).observe(document.body,{childList:true,subtree:true});window.addEventListener('storage',e=>{if(e.key===ORDER_KEY)decorateRows()});setTimeout(decorateRows,100);
+})();
